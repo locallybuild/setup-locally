@@ -38,6 +38,34 @@
   ],
   "data": [
     {
+      "component": "atlas",
+      "type": "atlas_directory_roles",
+      "changes": [
+        {
+          "action": "added",
+          "key": "4ae86617-728e-4ac2-9bdb-9349df25b57a/62e90394-69f5-4237-9190-012177145e10"
+        },
+        {
+          "action": "removed",
+          "key": "9c75dffe-0a15-475a-9da8-8cb9dbfec422/62e90394-69f5-4237-9190-012177145e10"
+        }
+      ]
+    },
+    {
+      "component": "atlas",
+      "type": "atlas_users",
+      "changes": [
+        {
+          "action": "added",
+          "key": "4ae86617-728e-4ac2-9bdb-9349df25b57a/0686c14e-12b7-48ec-9897-a59192470a99"
+        },
+        {
+          "action": "removed",
+          "key": "9c75dffe-0a15-475a-9da8-8cb9dbfec422/0686c14e-12b7-48ec-9897-a59192470a99"
+        }
+      ]
+    },
+    {
       "component": "bigbrain",
       "type": "subscriptions",
       "changes": [
@@ -86,8 +114,8 @@
     "resourcesAdded": 2,
     "resourcesChanged": 0,
     "resourcesRemoved": 2,
-    "dataAdded": 4,
+    "dataAdded": 6,
     "dataChanged": 0,
-    "dataRemoved": 4
+    "dataRemoved": 6
   }
 }

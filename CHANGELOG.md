@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+- `snapshot-diff` names the Directory (Entra) emulator's records after the Directory, e.g. "Directory user" and "Directory role". Previously they used its internal name, e.g. "Atlas user".
+- The README's example of comparing a pull request with `main` now deploys `main` and the pull request in the same job. The previous example compared with a snapshot uploaded by `main`'s workflow, which comes from a different Locally instance, so everything showed as removed and added again.
+
+### Fixed
+- `snapshot-diff` no longer repeats a resource's kind when it's named after its service, e.g. a queue is a "Queue" rather than a "Queue queue".
+
 ## 1.2.0 (2026-11-19)
 
 ### Changed

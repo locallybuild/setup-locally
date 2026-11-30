@@ -52,16 +52,24 @@ def capitalised: (.[0:1] | ascii_upcase) + .[1:];
 # A resource type's kind, in words: the last type in it, made singular - with
 # what's left of a `...Services` parent, so that
 # Microsoft.Storage/storageAccounts/blobServices/containers is a "Blob container".
+# Unless that would repeat itself: .../queueServices/queues is a "Queue", not a
+# "Queue queue".
 def kind:
   (split("/") | .[1:]) as $types
   | ($types | last // "resource" | words | singular) as $leaf
   | if ($types | length) > 1 and ($types[-2] | test("Services$")) then
-      ($types[-2] | sub("Services$"; "") | words) + " " + $leaf
+      ($types[-2] | sub("Services$"; "") | words) as $service
+      | if ($leaf | startswith($service)) then $leaf else $service + " " + $leaf end
     else $leaf end
   | capitalised;
 
-# A record type's kind: `storage_containers` -> "Storage container".
-def record_kind: words | singular | capitalised;
+# A record type's kind: `storage_containers` -> "Storage container". The
+# Directory (Entra) emulator's records are named after it internally (Atlas),
+# which means nothing to anyone else: `atlas_users` -> "Directory user", and
+# `atlas_directory_roles` -> "Directory role".
+def record_kind:
+  (if startswith("atlas_") then "directory_" + (.[6:] | sub("^directory_"; "")) else . end)
+  | words | singular | capitalised;
 
 # Where an ARM ID's resource's own name starts: after the last /providers/.
 def provider_index: ascii_downcase | [match("/providers/"; "g").offset] | last;

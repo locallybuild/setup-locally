@@ -21,7 +21,7 @@
 | 🔴 Removed | <b>storage</b> | Deployment | rg-aspire-apphost-5f701ff0 |
 | 🔴 Removed | <b>storage-roles</b> | Deployment | rg-aspire-apphost-5f701ff0 |
 | 🔴 Removed | <b>storaged6b91ced374f4</b> | Storage account | rg-aspire-apphost-5f701ff0 |
-| 🔴 Removed | <b>submissions</b><br><sub>in storaged6b91ced374f4</sub> | Queue queue | rg-aspire-apphost-5f701ff0 |
+| 🔴 Removed | <b>submissions</b><br><sub>in storaged6b91ced374f4</sub> | Queue | rg-aspire-apphost-5f701ff0 |
 | 🔴 Removed | <b>36118a06-9290-ba32-d8bb-a98160c1b45d</b><br><sub>in cache-e50f901963213</sub> | Access policy assignment | rg-aspire-apphost-63fe703e |
 | 🔴 Removed | <b>90dd1bb9-fe74-3c4d-4088-b695ed4b8f35</b><br><sub>in storagee50f901963213</sub> | Role assignment | rg-aspire-apphost-63fe703e |
 | 🔴 Removed | <b>cache</b> | Deployment | rg-aspire-apphost-63fe703e |
