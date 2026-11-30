@@ -283,46 +283,75 @@ steps:
     if: always()
 ```
 
-To compare a pull request with `main`, upload a snapshot as an artifact on every push to `main`:
-
-```yaml
-- uses: locallybuild/setup-locally/snapshot-save@v1
-  with:
-    name: deployed
-    upload: artifact
-    artifact-name: locally-snapshot-deployed
-    passphrase: ${{ secrets.LOCALLY_SNAPSHOT_PASSPHRASE }}
-```
-
-Then, in pull requests, compare the latest one from `main` with what the pull request deploys:
+To see what merging a pull request would change, deploy `main` first, take a snapshot, then apply the pull request on top - all in the same job, so that both sides come from the same Locally instance:
 
 ```yaml
 permissions:
   contents: read
-  actions: read        # to find and download artifacts from other runs
-  id-token: write
-  pull-requests: write
+  id-token: write      # Locally signs in using GitHub's OIDC token
+  pull-requests: write # to comment on the pull request
 
 steps:
-  # ... set up Locally and deploy ...
+  - uses: actions/checkout@v7
+
+  - uses: actions/checkout@v7
+    with:
+      ref: ${{ github.event.pull_request.base.sha }}
+      path: main
+
+  - uses: locallybuild/setup-locally@v1
+    with:
+      team-uuid: ${{ vars.LOCALLY_TEAM_UUID }}
+
+  - name: Deploy main
+    working-directory: main
+    run: |
+      terraform init
+      locally run terraform apply -auto-approve
+
+  - uses: locallybuild/setup-locally/snapshot-save@v1
+    with:
+      name: main
+
+  # Carry main's state over, so that Terraform changes what main deployed
+  # rather than deploying it all again.
+  - name: Apply the pull request
+    run: |
+      cp main/terraform.tfstate .
+      terraform init
+      locally run terraform apply -auto-approve
 
   - uses: locallybuild/setup-locally/snapshot-diff@v1
     with:
-      from: locally-snapshot-deployed
-      from-source: artifact
-      from-branch: main
-      passphrase: ${{ secrets.LOCALLY_SNAPSHOT_PASSPHRASE }}
+      from: main
+      title: Merging this into main
       comment: true
+
+  - uses: locallybuild/setup-locally/teardown@v1
+    if: always()
 ```
 
-Or to compare with a snapshot your team shared:
+[locallybuild/example-terraform-pull-requests](https://github.com/locallybuild/example-terraform-pull-requests) has this as a complete workflow, which also labels the pull request when it removes anything that `main` has, using the `resources-removed` and `data-removed` outputs.
+
+> [!IMPORTANT]
+> Both sides of a comparison need to come from the same Locally instance. Each instance has its own tenant and subscription IDs, which are in the ID of almost everything it holds, so comparing snapshots from two instances shows everything as removed and added again, even when both hold the same resources. Every job (and every run) starts a new instance, so a snapshot uploaded by another job, or shared with your team, is from a different one: load it with `snapshot-load` first, then compare with it.
+
+To compare with a snapshot your team shared, load it, make your changes, then compare with it:
 
 ```yaml
+- uses: locallybuild/setup-locally/snapshot-load@v1
+  with:
+    snapshot: golden
+    source: team
+    team: Platform Team # only needed when you're in more than one team
+
+# ... deploy your changes ...
+
 - uses: locallybuild/setup-locally/snapshot-diff@v1
   with:
     from: golden
     from-source: team
-    team: Platform Team # only needed when you're in more than one team
+    team: Platform Team
 ```
 
 Each side of the comparison is a snapshot from one of three sources:
